@@ -1,0 +1,58 @@
+-- โหลด Rayfield UI Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- สร้าง Window หลัก
+local Window = Rayfield:CreateWindow({
+   Name = "Lucky Block Hub",
+   LoadingTitle = "Loading Script...",
+   LoadingSubtitle = "By Your Friend",
+   ConfigurationSaving = {
+      Enabled = false
+   },
+   Discord = {
+      Enabled = false
+   },
+   KeySystem = false
+})
+
+-- สร้าง Tab สำหรับฟังก์ชัน
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+-- ตัวแปรสวิตช์สำหรับเปิด/ปิด
+local autoSpawn = false
+
+-- ดึง Event จาก ReplicatedStorage ตามที่ส่งมา
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Event = ReplicatedStorage:WaitForChild("SpawnLuckyBlock")
+
+-- สร้าง ปุ่มเปิด/ปิด (Toggle) มีแค่ 1 ฟังก์ชันตามขอครับ
+local Toggle = MainTab:CreateToggle({
+   Name = "Auto Spawn Lucky Block",
+   CurrentValue = false,
+   Flag = "LuckyBlockToggle",
+   Callback = function(Value)
+      autoSpawn = Value
+      
+      -- เมื่อกดเปิดสวิตช์ (True) จะวนลูปยิง Event
+      if autoSpawn then
+         task.spawn(function()
+            while autoSpawn do
+               pcall(function()
+                  Event:FireServer()
+               end)
+               
+               -- ปรับความเร็วในการยิง Event ได้ที่นี่ (0.1 = ยิงทุกๆ 0.1 วินาที)
+               task.wait(0.1) 
+            end
+         end)
+      end
+   end,
+})
+
+-- แจ้งเตือนเมื่อโหลดสคริปต์สำเร็จ
+Rayfield:Notify({
+   Title = "Script Loaded",
+   Content = "ระบบ Auto Spawn Lucky Block พร้อมใช้งาน!",
+   Duration = 3,
+   Image = 4483362458,
+})
